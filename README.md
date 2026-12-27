@@ -17,8 +17,8 @@
 |---|---|---|
 | Core | 원문에 없는 금액·기간·질병코드를 찾는 검증 | [backend/shellcore/fact_lock.py](backend/shellcore/fact_lock.py) |
 | Core | 확신이 낮거나 '해당 없음'이 가까우면 담보를 고르지 않음 | [backend/shellcore/router.py](backend/shellcore/router.py) |
-| Core | 보험과 무관한 문맥을 앞에서 거름 | [backend/shellcore/context_filter.py](backend/shellcore/context_filter.py) |
-| Core | 요청 제한, 개인정보 가리기, 장애 알림 | [backend/shellcore/guard.py](backend/shellcore/guard.py) |
+| Core | 보험과 무관한 문맥을 앞에서 거름(낱말 목록 [context_words_v2.json](backend/data/context_words_v2.json)은 평가셋을 보지 않고 공개 말뭉치에서 골랐습니다) | [backend/shellcore/context_filter.py](backend/shellcore/context_filter.py) |
+| Core | 요청 제한, 반복 실패 때 장애 알림 | [backend/shellcore/guard.py](backend/shellcore/guard.py) |
 | Shell | 담보별 지급·면책 규칙과 담보 이름 표현 | [backend/data/coverage_rules.json](backend/data/coverage_rules.json) |
 | Shell | 일상어 상황을 담보 후보로 펼치는 사전 | [backend/data/scenario_expansions.json](backend/data/scenario_expansions.json) |
 
