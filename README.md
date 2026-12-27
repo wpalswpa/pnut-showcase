@@ -13,6 +13,8 @@
 
 ## 엔진 CoreShell: 검증하는 뼈대와 보험 자료를 나눔
 
+CoreShell은 피넛의 엔진 이름입니다. 어느 규정 문서에도 쓰는 검증 부분을 Core, 보험에만 맞는 사전과 규칙을 Shell이라고 부릅니다.
+
 | 구분 | 하는 일 | 파일 |
 |---|---|---|
 | Core | 원문에 없는 금액·기간·질병코드를 찾는 검증 | [backend/shellcore/fact_lock.py](backend/shellcore/fact_lock.py) |
@@ -27,7 +29,7 @@
 ## 검색 품질을 어떻게 쟀나
 
 - 공개 보험 FAQ에서 처음 보는 질문 148개를 골라 고칠 때 보는 절반(dev 74)과 판정용 절반(test 74)으로 나눴습니다. 비슷한 질문이 양쪽에 갈라지지 않도록 묶어서 나눕니다: [mlops/eval/split_unseen.py](mlops/eval/split_unseen.py), [mlops/eval/unseen_split_rules.json](mlops/eval/unseen_split_rules.json)
-- 실손의료비 문항이 오른 것을 전체 개선으로 읽지 않도록 실손과 정액담보를 따로 셉니다: [mlops/eval/scoreboard.py](mlops/eval/scoreboard.py)
+- 실손의료비 문항이 오른 것을 전체 개선으로 읽지 않도록 실손의료비와 정액담보(진단비·수술비처럼 정해진 금액을 주는 담보)를 따로 셉니다: [mlops/eval/scoreboard.py](mlops/eval/scoreboard.py)
 - 결과와 측정 조건은 [docs/RESULTS.md](docs/RESULTS.md)에 있습니다.
 
 ## 배포 기준
@@ -36,7 +38,7 @@
 
 ## MCP 서버
 
-외부 AI 도구가 웹 화면과 같은 API로 담보를 찾고, 자신이 쓴 문장을 원문 검증에 넘길 수 있습니다. MCP 서버는 요청을 전달하기만 하고 따로 판단하지 않습니다: [mcp/pnut_mcp_server.py](mcp/pnut_mcp_server.py)
+MCP(Model Context Protocol)는 AI가 외부 도구를 불러 쓰는 표준 방식입니다. 외부 AI 도구가 웹 화면과 같은 API로 담보를 찾고, 자신이 쓴 문장을 원문 검증에 넘길 수 있습니다. MCP 서버는 요청을 전달하기만 하고 따로 판단하지 않습니다: [mcp/pnut_mcp_server.py](mcp/pnut_mcp_server.py)
 
 ## 파일
 
@@ -45,7 +47,7 @@ backend/shellcore/   Core 검증·거절·문맥 필터·요청 보호
 backend/data/        Shell 자료(담보 규칙, 상황 사전)
 backend/tests/       위 코드의 시험
 mcp/                 MCP 서버와 시험
-mlops/eval/          처음 보는 질문 나누기, 점수판, 지표
+mlops/eval/          처음 보는 질문 나누기, 평가 결과표, 지표
 mlops/lab/           배포 판정(promote)
 mlops/contracts/     릴리스 검사
 docs/                CoreShell 어댑터 규격, 결과 정리
