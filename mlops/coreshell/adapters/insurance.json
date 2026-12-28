@@ -1,0 +1,249 @@
+{
+ "name": "insurance",
+ "description": "보험 약관. 가입자가 겪은 일로 받을 수 있는 보장과 받지 못하는 조건을 약관 문서에서 찾는다.",
+ "corpus": {
+  "format": "jsonl",
+  "path": "$CORESHELL_CORPUS_DIR/clauses.jsonl.gz",
+  "group_by": [
+   "company",
+   "rider"
+  ],
+  "title": "rider",
+  "text": "text",
+  "where": {
+   "role": [
+    "payment",
+    "exclusion",
+    "limit"
+   ]
+  }
+ },
+ "intents": [
+  "eligibility",
+  "condition",
+  "amount",
+  "document",
+  "unknown"
+ ],
+ "sentence_split": "(?<=다\\.)\\s*|(?<=요\\.)\\s*|(?=[①-⑳])|\\n+",
+ "slots": [
+  {
+   "type": "threshold",
+   "pattern": "\\d+(?:,\\d{3})*(?:\\.\\d+)?\\s*(?:분의\\s*\\d+|cm|㎝|mm|일|개월|년|주|시간|세|회|%|퍼센트|만\\s*원|억\\s*원|원|배|급|종|명|기)\\s*(?:의\\s*)?(?:이상|이하|미만|초과|이내|지난|경과|전)?",
+   "ask": true,
+   "label": "기간·수치 조건",
+   "description": "결과를 가르는 기간·나이·금액·횟수 같은 수치와 그 경계(이내·이상 등)",
+   "examples": [
+    "가입하고 두 달 반쯤 지났어요",
+    "열흘 넘게 걸렸어요"
+   ]
+  },
+  {
+   "type": "exception",
+   "pattern": "다만|단,|제외(?:합니다|한다|하고|하며)|아니합니다|아니한다|않습니다|않는다|그러하지\\s*아니",
+   "always": true,
+   "description": "원칙을 뒤집는 단서·제외 문장의 표지",
+   "examples": [
+    "그런 경우는 빼고요",
+    "해당이 안 되는 경우도 있나요"
+   ]
+  },
+  {
+   "type": "only",
+   "pattern": "에\\s*한(?:하여|하며|합니다|한다|정)|경우에\\s*한",
+   "description": "적용 범위를 좁히는 한정 표현",
+   "examples": [
+    "그 경우에만 되는 건가요"
+   ]
+  },
+  {
+   "type": "subject",
+   "pattern": "보험수익자|피보험자|보험 ?대상자|계약자",
+   "keep": true,
+   "rank": false,
+   "synonyms": {
+    "피보험자": [
+     "보험 대상자",
+     "보험대상자"
+    ],
+    "보험 대상자": [
+     "피보험자"
+    ]
+   }
+  }
+ ],
+ "encoder": {
+  "negation": "안|못|말고|빼고|제외|없이|없고|없었어요|없어요|않았\\S*|않고",
+  "particle": "(?:으로|에서|에게|까지|부터|이랑|하고|은|는|이|가|을|를|에|로|도|만|와|과|의)$",
+  "filler": [
+   "혹시",
+   "그런데",
+   "그리고",
+   "받을",
+   "있나요",
+   "되나요",
+   "하나요",
+   "수가",
+   "어떻게",
+   "때문에",
+   "관련",
+   "경우"
+  ],
+  "constraint": "(?:19|20)\\d{2}\\s*년(?:\\s*\\d{1,2}\\s*월)?"
+ },
+ "retrieval": {
+  "negation_penalty": true,
+  "exceptions_max": 8
+ },
+ "gate": {
+  "copy_ngram": 8,
+  "copy_max": 0.65,
+  "polarity": [
+   {
+    "name": "부정·예외",
+    "source": [
+     "다만",
+     "단,",
+     "제외",
+     "아니",
+     "않",
+     "없"
+    ],
+    "answer": [
+     "다만",
+     "하지만",
+     "그러나",
+     "단,",
+     "제외",
+     "빼",
+     "않",
+     "안 ",
+     "못",
+     "없",
+     "아니"
+    ]
+   }
+  ],
+  "subject_roles": {
+   "피보험자": [
+    "피보험자",
+    "보험 대상자",
+    "보험대상자"
+   ],
+   "계약자": [
+    "보험계약자",
+    "계약자"
+   ],
+   "보험수익자": [
+    "보험수익자",
+    "수익자"
+   ],
+   "가족": [
+    "가족"
+   ],
+   "타인": [
+    "타인"
+   ],
+   "상속인": [
+    "상속인"
+   ],
+   "회사": [
+    "보험회사",
+    "회사"
+   ]
+  },
+  "subject_optional": [
+   "회사"
+  ],
+  "forbidden": [
+   "(?:반드시|무조건|틀림없이|확실히)"
+  ],
+  "boundary_words": {
+   "이내": [
+    "초과",
+    "이후",
+    "이상"
+   ],
+   "이상": [
+    "미만",
+    "이하",
+    "이내"
+   ],
+   "이하": [
+    "초과",
+    "이상",
+    "미만"
+   ],
+   "미만": [
+    "이상",
+    "이하",
+    "초과"
+   ],
+   "초과": [
+    "이하",
+    "미만",
+    "이내"
+   ]
+  }
+ },
+ "decoder": {
+  "model": "gemma3:27b"
+ },
+ "templates": {
+  "principle": {
+   "label": "적용 원칙",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "exceptions": {
+   "label": "단서·예외",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "references": {
+   "label": "참조 조항",
+   "text": "{doc}",
+   "status": "draft"
+  },
+  "clarify": {
+   "label": "확인이 필요한 조건",
+   "text": "{question} 원문에 나온 값: {options}",
+   "status": "draft"
+  },
+  "glossary": {
+   "label": "용어 풀이",
+   "text": "{term}: {quote} [{doc}]",
+   "status": "draft"
+  },
+  "sources": {
+   "label": "원문 출처",
+   "text": "[{n}] {doc}",
+   "status": "draft"
+  }
+ },
+ "toc": {
+  "stage1_k": 50,
+  "encoder_candidates": 30
+ },
+ "modules": {
+  "toc": true,
+  "version": true,
+  "split": true,
+  "negation": true,
+  "abstain": false,
+  "refs": true
+ },
+ "version": {},
+ "refs": {
+  "pattern": "제\\d+조(?:의\\d+)?",
+  "target": "{group} {0}"
+ },
+ "glossary": {
+  "status": "draft",
+  "from_corpus": {
+   "title": "\\(정의\\)|용어의정의",
+   "term": "[\\\"“](?P<term>[^\\\"”]{1,20})[\\\"”](?:이)?(?:라|란)"
+  },
+  "entries": []
+ }
+}

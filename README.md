@@ -3,7 +3,7 @@
 일상어로 다친 상황을 물으면 확인할 보험 담보, 약관 쪽수, 보장이 안 되는 조건, 병원 서류를 보여 주는 오픈 베타 서비스입니다.
 
 - 오픈 베타: [p11.axcamp.com](https://p11.axcamp.com/) (로그인과 보험증권 업로드 없이 쓸 수 있습니다)
-- 이 저장소는 비공개 개발 저장소 `main`의 커밋 `cc55ae2`(2026-12-26)에서 핵심 코드만 골라 그대로 옮긴 것입니다. 파일 내용은 고치지 않았습니다.
+- 이 저장소는 비공개 개발 저장소 `main`의 커밋 `cc55ae2`(2026-12-26)에서 핵심 코드만 골라 그대로 옮겼고, 2026-12-28에 커밋 `d2f0f69`의 `mlops/coreshell/`(도메인 어댑터 모듈)과 `backend/shellcore/negation.py`, `docs/ADAPTER_SPEC.md`를 같은 방식으로 더했습니다. 파일 내용은 고치지 않았습니다.
 - 약관 DB, 평가 문항 원문, 운영 설정은 넣지 않았습니다. 그래서 이 저장소만으로는 서비스가 실행되지 않습니다.
 - 개인 프로젝트입니다. 약관 수집과 DB, 질문 분류와 검색, 답변 검증, 학습과 배포를 혼자 맡았습니다.
 
@@ -26,6 +26,14 @@ CoreShell은 피넛의 엔진 이름입니다. 어느 규정 문서에도 쓰는
 
 특정 질문을 통과시키려고 코드에 분기를 넣지 않고, 고칠 일은 Shell 자료에서 고칩니다. 다른 규정 문서로 옮길 때 바꿀 파일은 [docs/ADAPTER_SPEC.md](docs/ADAPTER_SPEC.md)에 정해 두었습니다.
 
+### 다른 도메인에 붙여 본 결과
+
+[mlops/coreshell/](mlops/coreshell/)은 도메인 낱말이 없는 공통 코드이고, 도메인마다 다른 것은 어댑터 파일 하나입니다([adapters/](mlops/coreshell/adapters/): 보험, 공공 법령, 공공주택). 같은 코드 해시로 보험과 공공 법령(근로기준법 등 법령 36개, 조문 4,822개)을 끝까지 돌렸고, 공공주택 어댑터도 같은 코드로 동작했습니다.
+
+- 확인한 것: 코드를 고치지 않고 어댑터만 바꿔 검색과 원문 고정 출력이 돈다. 생성 없이 원문 칸만 채운 출력은 65건 모두 지어낸 내용이 없었다([REPORT_E3.md](mlops/coreshell/REPORT_E3.md)).
+- 아직 아닌 것: 도메인을 옮겨도 답의 품질이 유지된다는 것. 법령 판정용 20문항에서 맞는 조문이 상위 3개에 든 것은 7개로 낮고, 이 모듈에는 피넛 라이브의 일상어 사전이 없어 보험 일상어 질문도 약합니다. 판정 기준과 법령 문항은 구현보다 먼저 커밋했습니다([eval/CRITERIA_E3.md](mlops/coreshell/eval/CRITERIA_E3.md)).
+- 기성 방법(한국어 임베딩 KURE-v1과 BM25를 섞는 RRF, 목차 후보를 좁힌 소형 LLM)을 같은 문항으로 잰 결과는 [REPORT_K2_K3.md](mlops/coreshell/REPORT_K2_K3.md)에 있습니다. 법령 문항 원문은 저작권과 재배포를 고려해 넣지 않았고, 받는 스크립트([build_law_eval.py](mlops/coreshell/eval/build_law_eval.py))만 두었습니다.
+
 ## 검색 품질을 어떻게 쟀나
 
 - 공개 보험 FAQ에서 처음 보는 질문 148개를 골라 고칠 때 보는 절반(dev 74)과 판정용 절반(test 74)으로 나눴습니다. 비슷한 질문이 양쪽에 갈라지지 않도록 묶어서 나눕니다: [mlops/eval/split_unseen.py](mlops/eval/split_unseen.py), [mlops/eval/unseen_split_rules.json](mlops/eval/unseen_split_rules.json)
@@ -43,12 +51,13 @@ MCP(Model Context Protocol)는 AI가 외부 도구를 불러 쓰는 표준 방�
 ## 파일
 
 ```
-backend/shellcore/   Core 검증·거절·문맥 필터·요청 보호
+backend/shellcore/   Core 검증·거절·문맥 필터·요청 보호·한국어 부정 범위(negation.py)
 backend/data/        Shell 자료(담보 규칙, 상황 사전)
 backend/tests/       위 코드의 시험
 mcp/                 MCP 서버와 시험
 mlops/eval/          처음 보는 질문 나누기, 평가 결과표, 지표
 mlops/lab/           배포 판정(promote)
 mlops/contracts/     릴리스 검사
+mlops/coreshell/     도메인 어댑터 모듈(공통 코드, 어댑터 3개, 실측 보고서, 시험)
 docs/                CoreShell 어댑터 규격, 결과 정리
 ```

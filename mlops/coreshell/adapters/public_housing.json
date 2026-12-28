@@ -1,0 +1,212 @@
+{
+ "name": "public_housing",
+ "description": "공공주택·공공임대·주택청약 및 주택금융. 입주자 자격, 재계약 거절, 전대·전매 제한, 분양전환 조건과 예외 단서를 원문에서 찾는다.",
+ "corpus": {
+  "format": "markdown",
+  "heading": "##### (?=제\\d+조)",
+  "stop": "## ",
+  "files": [
+   {
+    "name": "공공주택특별법",
+    "path": "$CORESHELL_CORPUS_DIR/공공주택특별법.md"
+   },
+   {
+    "name": "공공주택특별법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/공공주택특별법시행규칙.md"
+   },
+   {
+    "name": "한국주택금융공사법",
+    "path": "$CORESHELL_CORPUS_DIR/한국주택금융공사법.md"
+   },
+   {
+    "name": "한국주택금융공사법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/한국주택금융공사법시행령.md"
+   }
+  ]
+ },
+ "intents": [
+  "eligibility",
+  "restriction",
+  "condition",
+  "procedure",
+  "unknown"
+ ],
+ "sentence_split": "(?<=다\\.)\\s*|(?<=요\\.)\\s*|(?=[①-⑳])|\\n+",
+ "slots": [
+  {
+   "type": "exclusion",
+   "pattern": "제외(?:한다|하며|하고|된다)|해당하지 아니|적용하지 아니|거절할 수|제한(?:한다|할 수|된다)|해제하거나 해지|허용하지|불가",
+   "always": true,
+   "description": "입주·재계약 거절, 전대·전매 제한, 적용 제외 단서",
+   "examples": [
+    "부정 신청 적발 시 입주 제한",
+    "단서 사유 해당 시 제외"
+   ]
+  },
+  {
+   "type": "proviso",
+   "pattern": "다만,|단,|예외적으로|불구하고|그러하지 아니하다",
+   "always": true,
+   "description": "원칙을 뒤집거나 완화하는 예외 단서",
+   "examples": [
+    "다만 불가피한 사유 예외 허용",
+    "원칙에도 불구하고 특례 인정"
+   ]
+  },
+  {
+   "type": "period",
+   "pattern": "\\d+\\s*(?:년|개월|일)\\s*(?:이내|이상|미만|초과|이하|경과|전|후)",
+   "ask": true,
+   "description": "무주택·거주·임대·전매 제한 기간 조건",
+   "examples": [
+    "거주 기간 충족 여부",
+    "제한 연수 경과 확인"
+   ]
+  },
+  {
+   "type": "amount_ratio",
+   "pattern": "\\d+(?:,\\d{3})*(?:\\.\\d+)?\\s*(?:%|퍼센트|원|만원|억원|제곱미터)",
+   "description": "소득·자산·면적·보증금 수치 기준",
+   "examples": [
+    "소득 상한 비율 기준",
+    "전용면적 제곱미터 한도"
+   ]
+  }
+ ],
+ "encoder": {
+  "negation": "(?:안|않|없|못|아니|제외|말고).*",
+  "particle": "(?:에서|에게|으로|부터|까지|처럼|보다|하고|이나|라도|은|는|이|가|을|를|의|에|로|도|만|와|과)$",
+  "constraint": "\\d+\\s*(?:년|개월|일|%|퍼센트|원|만원|억원)",
+  "filler": [
+   "어떻게",
+   "무엇",
+   "얼마",
+   "되나요",
+   "있나요",
+   "할까요",
+   "인가요",
+   "궁금",
+   "알려",
+   "주세요"
+  ]
+ },
+ "retrieval": {
+  "negation_penalty": true,
+  "exceptions_max": 8
+ },
+ "gate": {
+  "subject_roles": {
+   "applicant": [
+    "입주자",
+    "임차인",
+    "무주택세대구성원",
+    "신청인",
+    "당첨자"
+   ],
+   "provider": [
+    "공공주택사업자",
+    "국토교통부장관",
+    "시ㆍ도지사",
+    "공사"
+   ]
+  },
+  "forbidden_phrases": [
+   "무조건 당첨",
+   "반드시 입주",
+   "100% 가능",
+   "확정적으로 받"
+  ],
+  "boundary_words": {
+   "이내": [
+    "초과",
+    "이후",
+    "이상"
+   ],
+   "이상": [
+    "미만",
+    "이하",
+    "이내"
+   ],
+   "이하": [
+    "초과",
+    "이상",
+    "미만"
+   ],
+   "미만": [
+    "이상",
+    "이하",
+    "초과"
+   ],
+   "초과": [
+    "이하",
+    "미만",
+    "이내"
+   ]
+  }
+ },
+ "decoder": {
+  "model": "gemma3:27b"
+ },
+ "templates": {
+  "principle": {
+   "label": "적용 원칙",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "exceptions": {
+   "label": "단서·예외",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "references": {
+   "label": "참조 조항",
+   "text": "{doc}",
+   "status": "draft"
+  },
+  "clarify": {
+   "label": "확인이 필요한 조건",
+   "text": "{question} 원문에 나온 값: {options}",
+   "status": "draft"
+  },
+  "glossary": {
+   "label": "용어 풀이",
+   "text": "{term}: {quote} [{doc}]",
+   "status": "draft"
+  },
+  "sources": {
+   "label": "원문 출처",
+   "text": "[{n}] {doc}",
+   "status": "draft"
+  }
+ },
+ "toc": {
+  "stage1_k": 50,
+  "encoder_candidates": 30
+ },
+ "modules": {
+  "toc": true,
+  "version": true,
+  "split": true,
+  "negation": true,
+  "abstain": false,
+  "refs": true
+ },
+ "version": {
+  "from": "시행일자",
+  "query_year": "((?:19|20)\\d{2})\\s*년",
+  "label": "적용 시점",
+  "question": "공고·계약 시점에 따라 적용 기준이 다릅니다. 어느 해 기준인가요?"
+ },
+ "refs": {
+  "pattern": "(?:「(?P<group>[^」]+)」\\s*)?(제\\d+조(?:의\\d+)?)",
+  "target": "{group} {2}"
+ },
+ "glossary": {
+  "status": "draft",
+  "from_corpus": {
+   "title": "\\(정의\\)",
+   "term": "[\\\"“](?P<term>[^\\\"”]{1,20})[\\\"”](?:이)?란"
+  },
+  "entries": []
+ }
+}

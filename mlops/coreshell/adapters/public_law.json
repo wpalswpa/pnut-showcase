@@ -1,0 +1,387 @@
+{
+ "name": "public_law",
+ "description": "생활 법령(가족·복지·의료·세금·출입국·주민등록 등). 사람이 겪은 일에 적용되는 법 조항과 그 조건·예외를 찾는다.",
+ "corpus": {
+  "format": "markdown",
+  "heading": "##### (?=제\\d+조)",
+  "stop": "## ",
+  "files": [
+   {
+    "name": "가정폭력방지및피해자보호등에관한법률시행령",
+    "path": "$CORESHELL_CORPUS_DIR/가정폭력방지및피해자보호등에관한법률시행령.md"
+   },
+   {
+    "name": "개인정보보호법",
+    "path": "$CORESHELL_CORPUS_DIR/개인정보보호법.md"
+   },
+   {
+    "name": "고등교육법",
+    "path": "$CORESHELL_CORPUS_DIR/고등교육법.md"
+   },
+   {
+    "name": "공연법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/공연법시행규칙.md"
+   },
+   {
+    "name": "공연법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/공연법시행령.md"
+   },
+   {
+    "name": "국내입양에관한특별법",
+    "path": "$CORESHELL_CORPUS_DIR/국내입양에관한특별법.md"
+   },
+   {
+    "name": "국내입양에관한특별법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/국내입양에관한특별법시행령.md"
+   },
+   {
+    "name": "국민연금과직역연금의연계에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/국민연금과직역연금의연계에관한법률.md"
+   },
+   {
+    "name": "국민연금법",
+    "path": "$CORESHELL_CORPUS_DIR/국민연금법.md"
+   },
+   {
+    "name": "국민연금법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/국민연금법시행규칙.md"
+   },
+   {
+    "name": "국제입양에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/국제입양에관한법률.md"
+   },
+   {
+    "name": "군보건의료에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/군보건의료에관한법률.md"
+   },
+   {
+    "name": "노인장기요양보험법",
+    "path": "$CORESHELL_CORPUS_DIR/노인장기요양보험법.md"
+   },
+   {
+    "name": "도로교통법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/도로교통법시행규칙.md"
+   },
+   {
+    "name": "도로교통법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/도로교통법시행령.md"
+   },
+   {
+    "name": "소득세법",
+    "path": "$CORESHELL_CORPUS_DIR/소득세법.md"
+   },
+   {
+    "name": "아동복지법",
+    "path": "$CORESHELL_CORPUS_DIR/아동복지법.md"
+   },
+   {
+    "name": "어린이놀이시설안전관리법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/어린이놀이시설안전관리법시행령.md"
+   },
+   {
+    "name": "어린이제품안전특별법",
+    "path": "$CORESHELL_CORPUS_DIR/어린이제품안전특별법.md"
+   },
+   {
+    "name": "에너지이용합리화법",
+    "path": "$CORESHELL_CORPUS_DIR/에너지이용합리화법.md"
+   },
+   {
+    "name": "위기임신및보호출산지원과아동보호에관한특별법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/위기임신및보호출산지원과아동보호에관한특별법시행령.md"
+   },
+   {
+    "name": "의료법",
+    "path": "$CORESHELL_CORPUS_DIR/의료법.md"
+   },
+   {
+    "name": "의료법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/의료법시행규칙.md"
+   },
+   {
+    "name": "장기등이식에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/장기등이식에관한법률.md"
+   },
+   {
+    "name": "장사등에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/장사등에관한법률.md"
+   },
+   {
+    "name": "장애인복지법",
+    "path": "$CORESHELL_CORPUS_DIR/장애인복지법.md"
+   },
+   {
+    "name": "전기통신사업법",
+    "path": "$CORESHELL_CORPUS_DIR/전기통신사업법.md"
+   },
+   {
+    "name": "조세특례제한법",
+    "path": "$CORESHELL_CORPUS_DIR/조세특례제한법.md"
+   },
+   {
+    "name": "조세특례제한법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/조세특례제한법시행령.md"
+   },
+   {
+    "name": "주민등록법",
+    "path": "$CORESHELL_CORPUS_DIR/주민등록법.md"
+   },
+   {
+    "name": "주민등록법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/주민등록법시행규칙.md"
+   },
+   {
+    "name": "채무자회생및파산에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/채무자회생및파산에관한법률.md"
+   },
+   {
+    "name": "출입국관리법",
+    "path": "$CORESHELL_CORPUS_DIR/출입국관리법.md"
+   },
+   {
+    "name": "출입국관리법시행규칙",
+    "path": "$CORESHELL_CORPUS_DIR/출입국관리법시행규칙.md"
+   },
+   {
+    "name": "출입국관리법시행령",
+    "path": "$CORESHELL_CORPUS_DIR/출입국관리법시행령.md"
+   },
+   {
+    "name": "후견등기에관한법률",
+    "path": "$CORESHELL_CORPUS_DIR/후견등기에관한법률.md"
+   }
+  ]
+ },
+ "intents": [
+  "eligibility",
+  "condition",
+  "deadline",
+  "procedure",
+  "unknown"
+ ],
+ "sentence_split": "(?<=다\\.)\\s*|(?<=요\\.)\\s*|(?=[①-⑳])|\\n+",
+ "slots": [
+  {
+   "type": "threshold",
+   "pattern": "\\d+(?:,\\d{3})*(?:\\.\\d+)?\\s*(?:분의\\s*\\d+|cm|㎝|mm|일|개월|년|주|시간|세|회|%|퍼센트|만\\s*원|억\\s*원|원|배|급|종|명|기)\\s*(?:의\\s*)?(?:이상|이하|미만|초과|이내|지난|경과|전)?",
+   "ask": true,
+   "label": "기간·수치 조건",
+   "description": "결과를 가르는 기간·나이·금액·횟수 같은 수치와 그 경계(이내·이상 등)",
+   "examples": [
+    "가입하고 두 달 반쯤 지났어요",
+    "열흘 넘게 걸렸어요"
+   ]
+  },
+  {
+   "type": "exception",
+   "pattern": "다만|단,|제외(?:합니다|한다|하고|하며)|아니합니다|아니한다|않습니다|않는다|그러하지\\s*아니",
+   "always": true,
+   "description": "원칙을 뒤집는 단서·제외 문장의 표지",
+   "examples": [
+    "그런 경우는 빼고요",
+    "해당이 안 되는 경우도 있나요"
+   ]
+  },
+  {
+   "type": "only",
+   "pattern": "에\\s*한(?:하여|하며|합니다|한다|정)|경우에\\s*한",
+   "description": "적용 범위를 좁히는 한정 표현",
+   "examples": [
+    "그 경우에만 되는 건가요"
+   ]
+  },
+  {
+   "type": "subject",
+   "pattern": "임대인|임차인|전차인|사용자|근로자",
+   "keep": true,
+   "rank": false,
+   "synonyms": {
+    "임대인": [
+     "집주인"
+    ],
+    "임차인": [
+     "세입자"
+    ],
+    "사용자": [
+     "사장",
+     "회사"
+    ],
+    "근로자": [
+     "일하는 사람",
+     "직원"
+    ]
+   }
+  }
+ ],
+ "encoder": {
+  "negation": "안|못|말고|빼고|제외|없이|없고|없었어요|없어요|않았\\S*|않고",
+  "particle": "(?:으로|에서|에게|까지|부터|이랑|하고|은|는|이|가|을|를|에|로|도|만|와|과|의)$",
+  "filler": [
+   "혹시",
+   "그런데",
+   "그리고",
+   "받을",
+   "있나요",
+   "되나요",
+   "하나요",
+   "수가",
+   "어떻게",
+   "때문에",
+   "관련",
+   "경우"
+  ],
+  "constraint": "(?:19|20)\\d{2}\\s*년(?:\\s*\\d{1,2}\\s*월)?"
+ },
+ "retrieval": {
+  "negation_penalty": true,
+  "exceptions_max": 8
+ },
+ "gate": {
+  "copy_ngram": 8,
+  "copy_max": 0.65,
+  "polarity": [
+   {
+    "name": "부정·예외",
+    "source": [
+     "다만",
+     "단,",
+     "제외",
+     "아니",
+     "않",
+     "없"
+    ],
+    "answer": [
+     "다만",
+     "하지만",
+     "그러나",
+     "단,",
+     "제외",
+     "빼",
+     "않",
+     "안 ",
+     "못",
+     "없",
+     "아니"
+    ]
+   }
+  ],
+  "subject_roles": {
+   "임대인": [
+    "임대인",
+    "집주인"
+   ],
+   "임차인": [
+    "임차인",
+    "세입자"
+   ],
+   "전차인": [
+    "전차인"
+   ],
+   "사용자": [
+    "사용자",
+    "사장",
+    "회사"
+   ],
+   "근로자": [
+    "근로자",
+    "일하는 사람",
+    "직원"
+   ]
+  },
+  "forbidden": [
+   "(?:반드시|무조건|틀림없이|확실히)"
+  ],
+  "boundary_words": {
+   "이내": [
+    "초과",
+    "이후",
+    "이상"
+   ],
+   "이상": [
+    "미만",
+    "이하",
+    "이내"
+   ],
+   "이하": [
+    "초과",
+    "이상",
+    "미만"
+   ],
+   "미만": [
+    "이상",
+    "이하",
+    "초과"
+   ],
+   "초과": [
+    "이하",
+    "미만",
+    "이내"
+   ]
+  }
+ },
+ "decoder": {
+  "model": "gemma3:27b"
+ },
+ "templates": {
+  "principle": {
+   "label": "적용 원칙",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "exceptions": {
+   "label": "단서·예외",
+   "text": "{quote} [{n}]",
+   "status": "draft"
+  },
+  "references": {
+   "label": "참조 조항",
+   "text": "{doc}",
+   "status": "draft"
+  },
+  "clarify": {
+   "label": "확인이 필요한 조건",
+   "text": "{question} 원문에 나온 값: {options}",
+   "status": "draft"
+  },
+  "glossary": {
+   "label": "용어 풀이",
+   "text": "{term}: {quote} [{doc}]",
+   "status": "draft"
+  },
+  "sources": {
+   "label": "원문 출처",
+   "text": "[{n}] {doc}",
+   "status": "draft"
+  }
+ },
+ "toc": {
+  "stage1_k": 50,
+  "encoder_candidates": 30
+ },
+ "modules": {
+  "toc": true,
+  "version": true,
+  "split": true,
+  "negation": true,
+  "abstain": false,
+  "refs": true
+ },
+ "version": {
+  "from": "시행일자",
+  "query_year": "((?:19|20)\\d{2})\\s*년",
+  "label": "적용 시점",
+  "question": "일이 언제 있었는지에 따라 적용되는 판이 다릅니다. 언제 있었던 일인가요?"
+ },
+ "refs": {
+  "pattern": "(?:「(?P<group>[^」]+)」\\s*)?(제\\d+조(?:의\\d+)?)",
+  "target": "{group} {2}"
+ },
+ "glossary": {
+  "status": "draft",
+  "from_corpus": {
+   "title": "\\(정의\\)",
+   "term": "[\\\"“](?P<term>[^\\\"”]{1,20})[\\\"”](?:이)?란"
+  },
+  "entries": []
+ }
+}
