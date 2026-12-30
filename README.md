@@ -1,63 +1,97 @@
-# 피넛(pnut) 쇼케이스
+# 피넛(pnut) · CoreShell
 
-일상어로 다친 상황을 물으면 확인할 보험 담보, 약관 쪽수, 보장이 안 되는 조건, 병원 서류를 보여 주는 오픈 베타 서비스입니다.
+겪은 일을 편한 말로 적으면, 확인할 보험 담보와 약관 원문을 쉬운 말로 보여 주는 오픈 베타 서비스입니다.
 
 - 오픈 베타: [p11.axcamp.com](https://p11.axcamp.com/) (로그인과 보험증권 업로드 없이 쓸 수 있습니다)
-- 이 저장소는 비공개 개발 저장소 `main`의 커밋 `cc55ae2`(2026-12-26)에서 핵심 코드만 골라 그대로 옮겼고, 2026-12-28에 커밋 `d2f0f69`의 `mlops/coreshell/`(도메인 어댑터 모듈)과 `backend/shellcore/negation.py`, `docs/ADAPTER_SPEC.md`를 같은 방식으로 더했습니다. 파일 내용은 고치지 않았습니다.
-- 약관 DB, 평가 문항 원문, 운영 설정은 넣지 않았습니다. 그래서 이 저장소만으로는 서비스가 실행되지 않습니다.
-- 개인 프로젝트입니다. 약관 수집과 DB, 질문 분류와 검색, 답변 검증, 학습과 배포를 혼자 맡았습니다.
+- 개인 프로젝트입니다. 약관 수집과 DB, 질문 이해와 검색, 답 검증, 배포를 혼자 맡았습니다.
 
-## 무엇을 풀었나
+| 첫 화면 | 답 화면 |
+|---|---|
+| ![첫 화면: 다친 일을 평소 말투로 적거나 예시를 누릅니다](docs/images/start.png) | ![답 화면: 확인할 담보, 주의·면책, 원문 출처, 이어 묻기](docs/images/answer.png) |
 
-사람이 쓰는 말("발목이 부러져서 수술했어요")과 약관의 말("골절수술비", "상해수술비 특약")이 다릅니다. 그래서 질문을 맞는 담보로 잇는 검색 품질과, 화면 문장이 약관 원문과 어긋나지 않게 하는 검증이 핵심이었습니다.
+## 왜 만들었나
 
-## 엔진 CoreShell: 검증하는 뼈대와 보험 자료를 나눔
+실손보험 보상 일을 하며 매일 고객의 말과 약관을 대조했습니다. 고객은 약관 낱말을 몰라 받을 수 있는 담보를 놓쳤고, 약관은 상품마다 수백 쪽입니다. 그래서 사용자가 하는 말의 의도를 이해하고, 복잡한 도메인 문서에서 필요한 원문을 찾아, 쉬운 말로 윤문해 돌려주는 엔진 CoreShell을 설계했습니다. 피넛은 이 엔진을 보험에 적용한 서비스입니다.
 
-CoreShell은 피넛의 엔진 이름입니다. 어느 규정 문서에도 쓰는 검증 부분을 Core, 보험에만 맞는 사전과 규칙을 Shell이라고 부릅니다.
+## 구조
 
-| 구분 | 하는 일 | 파일 |
+![CoreShell 구조도](docs/images/architecture.png)
+
+CoreShell은 분야에 묶이지 않는 엔진입니다. 복잡한 도메인 지식은 쉘로 두고, 엔진(코어)은 사람이 한 말을 알아듣고(인코딩), 그 분야 문서에서 필요한 원문을 찾아(검색), 쉬운 말로 바꿔 돌려줍니다(디코딩). 약관은 보험 쉘이라 모델에 넣지 않고 DB에 둡니다. 코어는 도메인을 외우지 않고, 어려운 전문 문서를 원문 정보 손실 없이 사람이 적은 힘으로 이해하도록 바꾸는 통역·윤문 엔진을 목표로 합니다.
+
+### 예: "발목이 부러져 반깁스했어요"
+
+| 단계 | 하는 일 | 이 저장소의 코드 |
 |---|---|---|
-| Core | 원문에 없는 금액·기간·질병코드를 찾는 검증 | [backend/shellcore/fact_lock.py](backend/shellcore/fact_lock.py) |
-| Core | 확신이 낮거나 '해당 없음'이 가까우면 담보를 고르지 않음 | [backend/shellcore/router.py](backend/shellcore/router.py) |
-| Core | 보험과 무관한 문맥을 앞에서 거름(낱말 목록 [context_words_v2.json](backend/data/context_words_v2.json)은 평가셋을 보지 않고 공개 말뭉치에서 골랐습니다) | [backend/shellcore/context_filter.py](backend/shellcore/context_filter.py) |
-| Core | 요청 제한, 반복 실패 때 장애 알림 | [backend/shellcore/guard.py](backend/shellcore/guard.py) |
-| Shell | 담보별 지급·면책 규칙과 담보 이름 표현 | [backend/data/coverage_rules.json](backend/data/coverage_rules.json) |
-| Shell | 일상어 상황을 담보 후보로 펼치는 사전 | [backend/data/scenario_expansions.json](backend/data/scenario_expansions.json) |
+| ① 인코딩 | KURE-v1이 질문을 뜻 벡터로 바꿔 조항 벡터와 코사인 유사도를 잽니다. 가까운 조항이 있으면 답할 질문으로 받고, 어느 조항과도 멀면 범위 밖 질문으로 보고 거절합니다. 미리 준비한 질문으로 분류기를 학습하지 않아 그 질문들에 묶이지 않습니다. | [encoder.py](mlops/coreshell/encoder.py), [context_filter.py](backend/shellcore/context_filter.py), [negation.py](backend/shellcore/negation.py) |
+| ② 검색 | '부러졌다'와 '골절'은 낱말이 달라 뜻으로 찾는 KURE-v1이 골절진단비 조항을 올리고, '깁스'처럼 특약명에 있는 낱말은 BM25가 깁스치료비 조항으로 집어냅니다. 두 순위를 RRF로 합쳐 PostgreSQL에서 원문(지급 사유·면책·감액·숫자)을 꺼냅니다. 깁스치료비 원문의 '부목은 제외'가 반깁스 안내의 근거입니다. | [core.py](mlops/coreshell/core.py) (`BM25`, `rrf`) |
+| ③ 디코딩 | 조항마다 쉬운 말 풀이를 미리 만들어 두고, 찾은 조항의 풀이를 꺼내 보여 줍니다. 질문마다 답을 써 두는 것이 아니라 조항을 풀어 둔 것이라 처음 보는 질문에도 씁니다. 숫자·기간·면책을 원문과 대조하는 원문 사실 검증을 통과한 글만 내보내고, 걸린 조항은 원문 고정 틀을 그대로 보여 줍니다. | [decoder.py](mlops/coreshell/decoder.py) (`render`), [gate.py](mlops/coreshell/gate.py), [fact_lock.py](backend/shellcore/fact_lock.py) |
 
-특정 질문을 통과시키려고 코드에 분기를 넣지 않고, 고칠 일은 Shell 자료에서 고칩니다. 다른 규정 문서로 옮길 때 바꿀 파일은 [docs/ADAPTER_SPEC.md](docs/ADAPTER_SPEC.md)에 정해 두었습니다.
+③에서 질문마다 LLM이 글을 쓰게 하는 방식은 실측에서 원문 사실 검증을 거의 통과하지 못해 서비스 경로에서 뺐습니다([decoder.py](mlops/coreshell/decoder.py) 첫 주석). 그래서 라이브에서는 글을 생성하지 않고, 풀이는 조항마다 미리 만들어 검증한 것만 씁니다.
 
-### 다른 도메인에 붙여 본 결과
+### 단계마다 쓰는 모델과 고른 이유
 
-[mlops/coreshell/](mlops/coreshell/)은 도메인 낱말이 없는 공통 코드이고, 도메인마다 다른 것은 어댑터 파일 하나입니다([adapters/](mlops/coreshell/adapters/): 보험, 공공 법령, 공공주택). 같은 코드 해시로 보험과 공공 법령(근로기준법 등 법령 36개, 조문 4,822개)을 끝까지 돌렸고, 공공주택 어댑터도 같은 코드로 동작했습니다.
+| 단계 | 모델 / 도는 곳 | 고른 이유 |
+|---|---|---|
+| ① 질문 이해 | KURE-v1 · BM25<br/>내부 서버 · 파드 | KURE-v1은 한국어 검색용 공개 임베딩(MIT)이라 '부러졌다'와 '골절'을 가까운 뜻으로 놓습니다. 질문 벡터는 내부 서버에서 만들어 밖으로 보내지 않고, 특약명·숫자는 BM25가 낱말 그대로 맞춥니다. |
+| ② 검색 | RRF · 리랭커(꺼 둠)<br/>파드 | 임베딩과 BM25는 점수 단위가 달라 순위만 합칩니다. 리랭커(bge-reranker-v2-m3-ko 등)는 응답을 늦출 수 있어 꺼 두었다가, 따로 둔 시험 문항 74개에서 기준을 넘으면 켭니다. |
+| ③ 윤문 | Qwen4-35B-A3B · gemma-4-31B-it<br/>Colab A100(4비트) | 같은 조항을 두 모델로 만들고 조건 빠짐·뜻 뒤집힘·숫자 바뀜이 가장 적은 쪽을 씁니다. 둘 다 상업 이용이 되는 Apache-2.0이고, 라이브에서는 생성하지 않아 큰 모델을 써도 응답이 느려지지 않습니다. |
+| 마지막 검사 | 원문 사실 검증 규칙<br/>파드 | 규칙 코드가 숫자·기간·면책을 원문과 대조합니다. 검수기가 틀린 글을 제대로 잡는지 보정한 보고가 없으면 윤문 묶음을 싣지 않고 원문 고정 틀을 보여 줍니다. |
 
-- 확인한 것: 코드를 고치지 않고 어댑터만 바꿔 검색과 원문 고정 출력이 돈다. 생성 없이 원문 칸만 채운 출력은 65건 모두 지어낸 내용이 없었다([REPORT_E3.md](mlops/coreshell/REPORT_E3.md)).
-- 아직 아닌 것: 도메인을 옮겨도 답의 품질이 유지된다는 것. 법령 판정용 20문항에서 맞는 조문이 상위 3개에 든 것은 7개로 낮고, 이 모듈에는 피넛 라이브의 일상어 사전이 없어 보험 일상어 질문도 약합니다. 판정 기준과 법령 문항은 구현보다 먼저 커밋했습니다([eval/CRITERIA_E3.md](mlops/coreshell/eval/CRITERIA_E3.md)).
-- 기성 방법(한국어 임베딩 KURE-v1과 BM25를 섞는 RRF, 목차 후보를 좁힌 소형 LLM)을 같은 문항으로 잰 결과는 [REPORT_K2_K3.md](mlops/coreshell/REPORT_K2_K3.md)에 있습니다. 법령 문항 원문은 저작권과 재배포를 고려해 넣지 않았고, 받는 스크립트([build_law_eval.py](mlops/coreshell/eval/build_law_eval.py))만 두었습니다.
+## 약관 환경(쉘)
 
-## 검색 품질을 어떻게 쟀나
+약관은 학습 데이터가 아닙니다. 코어가 보험 분야에서 답의 근거를 찾아오는 환경이라 DB에 둡니다. 원본을 먼저 그대로 쌓고 가공은 DB 안에서 하는 ELT로 만들었습니다.
 
-- 공개 보험 FAQ에서 처음 보는 질문 148개를 골라 고칠 때 보는 절반(dev 74)과 판정용 절반(test 74)으로 나눴습니다. 비슷한 질문이 양쪽에 갈라지지 않도록 묶어서 나눕니다: [mlops/eval/split_unseen.py](mlops/eval/split_unseen.py), [mlops/eval/unseen_split_rules.json](mlops/eval/unseen_split_rules.json)
-- 실손의료비 문항이 오른 것을 전체 개선으로 읽지 않도록 실손의료비와 정액담보(진단비·수술비처럼 정해진 금액을 주는 담보)를 따로 셉니다: [mlops/eval/scoreboard.py](mlops/eval/scoreboard.py)
-- 결과와 측정 조건은 [docs/RESULTS.md](docs/RESULTS.md)에 있습니다.
+- **수집:** 보험사 공식 공시실 원본만 받습니다. 허용된 경로만 요청하고, 회사마다 2초 넘게 간격을 두며, 자동 수집 방지 장치는 우회하지 않습니다.
+- **정제:** 보통약관이 하나이고 판매 시작일이 있는 문서만 들이고 나머지는 사유와 함께 따로 둡니다. 같은 원문은 해시로 한 번만 저장합니다.
+- **가공:** 글자는 pdftotext, 표는 pdfplumber로 따로 읽어 조항 단위로 나누고, 조항마다 특약 이름·판매 기간·검색 색인을 붙입니다. 원문·특약 연결·검색 벡터는 PostgreSQL(pgvector) 한 DB에 둡니다.
 
-## 배포 기준
+쉘을 바꾸면 코어 코드는 그대로 두고 어댑터 파일만 바꿉니다. 규격은 [docs/ADAPTER_SPEC.md](docs/ADAPTER_SPEC.md), 보험·공공 법령·공공주택 어댑터는 [mlops/coreshell/adapters/](mlops/coreshell/adapters/)에 있습니다. 담보별 지급·면책 규칙은 [coverage_rules.json](backend/data/coverage_rules.json)입니다.
 
-자료나 모델이 바뀌면 다시 학습해 평가를 남기고, 기준에 못 미치면 배포하지 않습니다. 주제 묶음 단위 시험의 치명 오류율 상한과 무관 질문 거절률 하한도 기준에 들어 있습니다: [mlops/lab/promote.py](mlops/lab/promote.py), [mlops/contracts/release_gate.py](mlops/contracts/release_gate.py)
+## 서비스에 적용하는 방식
+
+| 단계 | 도구 | 하는 일 |
+|---|---|---|
+| 시험·만들기 | GitLab CI · Docker | 올리면 테스트와 설정을 검사하고 서비스 이미지를 만듭니다. |
+| 합격 판정 | MLflow | 검색 묶음은 질문과 상관없는 조항을 1순위로 내면 떨어뜨리고, 윤문 묶음은 원문 사실 검증을 통과한 글만 담습니다. 판마다 코드·데이터·모델을 한 기록으로 묶어 그 판 그대로 되돌릴 수 있습니다. ([promote.py](mlops/lab/promote.py), [release_gate.py](mlops/contracts/release_gate.py)) |
+| 배포 | Kubernetes | 새 판이 준비 확인을 통과해야 요청을 받고 그전까지는 옛 판이 답하며, 실패하면 옛 판으로 돌아갑니다. |
+| 학습 | ③ 윤문 모델만 | 사람이 확인한 윤문 짝이 모이면 1등 윤문 모델만 Colab에서 LoRA로 다듬습니다. 질문 이해·검색·마지막 검사는 공개 모델·계산식·규칙이라 분야를 바꿔도 다시 학습할 것이 없습니다. |
+
+평가 문항은 고칠 때 보는 절반과 판정에만 쓰는 절반으로 나누고, 비슷한 질문이 양쪽에 갈라지지 않게 묶어서 나눕니다([split_unseen.py](mlops/eval/split_unseen.py)).
 
 ## MCP 서버
 
-MCP(Model Context Protocol)는 AI가 외부 도구를 불러 쓰는 표준 방식입니다. 외부 AI 도구가 웹 화면과 같은 API로 담보를 찾고, 자신이 쓴 문장을 원문 검증에 넘길 수 있습니다. MCP 서버는 요청을 전달하기만 하고 따로 판단하지 않습니다: [mcp/pnut_mcp_server.py](mcp/pnut_mcp_server.py)
+AI 도구가 피넛을 도구로 불러 같은 약관 근거로 답하게 합니다.
 
-## 파일
+- 첫 판은 판본 → 특약 목차 → 조항 → 원문 순서로 좁혀 가는 도구 4개였고, 12건을 세 방식으로 찾게 했을 때 다른 판본 약관이 섞이거나 조항을 빠뜨린 경우가 없었습니다.
+- 지금 서버([pnut_mcp_server.py](mcp/pnut_mcp_server.py))는 담보 찾기(`search_coverage`), 원문 사실 검증(`verify_fact_lock`), 예시 질문(`list_examples`) 도구 3개를 웹 화면과 같은 API로 부르며, 따로 판단하지 않습니다.
+- 아직 피넛에서만 작동합니다. 도구가 보험 쉘의 판본·특약 구조에 맞춰져 있어, 다른 분야 쉘에는 그 구조에 맞는 도구를 새로 정해야 합니다.
+
+## 피넛이 온 길과 지금
+
+**RAG로 시작했습니다.** 처음에는 LangChain RAG로 약관 PDF를 일정 길이로 잘라 넣고 모델이 답을 쓰게 했습니다. 표와 특약 경계가 끊기고 가입 시기가 다른 약관이 섞였으며, 지급을 단정하거나 반깁스 제외 같은 면책을 빠뜨렸습니다. 모델보다 자료 구조와 답을 만드는 방식의 문제라, 약관 DB(쉘)와 엔진(코어)을 나눴습니다.
+
+**지금은 서비스로 열고, 쓰는 사람에게 필요한 기능을 붙여 왔습니다.** 로그인 없이 쓰는 오픈 베타로 열었습니다. 답마다 근거 약관 원문을 바로 펼쳐 보게 했고, 앞 질문에 이어 물을 수 있게 했습니다. 약관만으로 판단하기 어려운 면책은 금감원 분쟁사례를 참고 카드로 함께 보여 줍니다. 질문은 연락처 같은 개인정보를 가려 기록하고, 이용자가 동의한 질문만 사람이 검수해 학습 후보로 씁니다. AI 도구용 MCP 서버와 끊김 없는 배포도 붙였습니다.
+
+지금 라이브(v27)는 손으로 만든 상황표([scenario_expansions.json](backend/data/scenario_expansions.json))와 작은 분류기([router.py](backend/shellcore/router.py))로 담보를 고르고, BM25 검색은 그림자로 돌려 견주고 있습니다. 윤문 묶음은 검수기 보정 전이라 싣지 않아 ③은 원문 고정 틀로 답합니다. 라이브 장비에서 일괄 생성 작업을 멈추자 외부 요청 실패가 33/1,746건에서 0/901건으로 사라져, 생성은 Colab에서만 합니다.
+
+**남은 문제와 최종 목표.** 남은 문제는 윤문 품질입니다. 쉬운 말로 바꾸는 과정에서 받을 조건이 빠지는 글이 아직 나오고, 검수기가 이런 빠짐을 모두 잡는지 확인하고 있습니다. 지금 엔진을 적용해 확인한 분야는 보험 하나입니다. 최종 목표는 이 연구를 주제로 한 피넛의 서비스화와 2027년 5월 EMNLP 논문 투고입니다.
+
+측정 기록과 조건은 [docs/RESULTS.md](docs/RESULTS.md)에 있습니다.
+
+## 이 저장소에 대해
+
+- 비공개 개발 저장소에서 핵심 코드만 골라 옮겼습니다(`main` 커밋 `cc55ae2`, 2026-12-26 · `d2f0f69`, 2026-12-28). 옮긴 코드는 고치지 않았습니다.
+- 약관 DB, 평가 문항 원문, 운영 설정, 윤문 생성 작업은 넣지 않아 이 저장소만으로는 서비스가 실행되지 않습니다.
 
 ```
-backend/shellcore/   Core 검증·거절·문맥 필터·요청 보호·한국어 부정 범위(negation.py)
-backend/data/        Shell 자료(담보 규칙, 상황 사전)
+backend/shellcore/   원문 사실 검증·문맥 필터·부정 범위·요청 보호·임시 분류기
+backend/data/        보험 쉘 자료(담보 규칙, 상황표, 문맥 낱말)
 backend/tests/       위 코드의 시험
-mcp/                 MCP 서버와 시험
-mlops/eval/          처음 보는 질문 나누기, 평가 결과표, 지표
-mlops/lab/           배포 판정(promote)
+mlops/coreshell/     ①②③ 공통 코드, 도메인 어댑터 3개, 실측 보고서, 시험
+mlops/eval/          평가 문항 나누기, 결과표, 지표
+mlops/lab/           배포 판정
 mlops/contracts/     릴리스 검사
-mlops/coreshell/     도메인 어댑터 모듈(공통 코드, 어댑터 3개, 실측 보고서, 시험)
-docs/                CoreShell 어댑터 규격, 결과 정리
+mcp/                 MCP 서버와 시험
+docs/                어댑터 규격, 측정 기록, 그림
 ```
